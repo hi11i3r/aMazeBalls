@@ -1,8 +1,11 @@
 from tkinter import * # type: ignore
 from tkinter import ttk
 
-TITLE: str = "aMazeBalls"
+import random
 
+TITLE: str = "aMazeBalls"
+BG_COL: str = "gray11"
+LN_COL: str = "cornflower blue"
 
 
 class Window:
@@ -12,8 +15,8 @@ class Window:
         self.height = height
         self.root = Tk()
         self.root.wm_title(TITLE)
-        Canv = Canvas(self.root, width = self.width, height = self.height, bg="gray11")
-        Canv.pack()
+        self.Canv = Canvas(self.root, width = self.width, height = self.height, bg=BG_COL)
+        self.Canv.pack()
         self.isRunning: bool = False 
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
@@ -30,10 +33,31 @@ class Window:
         print("Setting run variable ...")
         self.isRunning = False
 
-       
+class Point:
 
+    def __init__(self, xc: int, yc: int):
+        self.x = xc
+        self.y = yc      
+
+class Line:
+
+    def __init__(self, frm: Point, too: Point):
+        self.start = frm
+        self.end = too
+
+    def draw(self, canvas: Canvas, col: str):
+        canvas.create_line(self.start.x, self.start.y, self.end.x, self.end.y, fill=col, width=8)
+
+LN_COL
 def main(*args):
     win = Window(800, 600)
+    pntList: list[Point] = []
+    for i in range(0, 23):
+        pntList.append(Point(random.randint(1, 800), random.randint(1, 600)))
+        #print(f"{poi.x} {poi.y}")
+    for j in range(0, len(pntList) - 2):
+        line  = Line(pntList[j], pntList[j + 1])
+        line.draw(win.Canv, LN_COL)
     win.wait_for_close()
 
 """
