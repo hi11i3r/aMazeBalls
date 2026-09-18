@@ -1,19 +1,47 @@
 from tkinter import * # type: ignore
 from tkinter import ttk
 
-class Window:
-    width: int
-    height: int
-    title: str
-    isRunning: bool = False    
+TITLE: str = "aMazeBalls"
 
-def main(*artgs, **kwargs):
+
+
+class Window:
+
+    def __init__(self, width: int, height: int):
+        self.width = width
+        self.height = height
+        self.root = Tk()
+        self.root.wm_title(TITLE)
+        Canv = Canvas(self.root, width = self.width, height = self.height, bg="gray11")
+        Canv.pack()
+        self.isRunning: bool = False 
+        self.root.protocol("WM_DELETE_WINDOW", self.close)
+
+    def redraw(self) -> None:
+        self.root.update_idletasks()
+        self.root.update()
+
+    def wait_for_close(self) -> None:
+        self.isRunning = True
+        while self.isRunning == True:
+            self.redraw()
+
+    def close(self):
+        print("Setting run variable ...")
+        self.isRunning = False
+
+       
+
+def main(*args):
+    win = Window(800, 600)
+    win.wait_for_close()
+
+"""
     try:
         value = float(feet.get())
         meters.set(round(0.3048 * value, 4))
     except ValueError:
         pass
-
 root = Tk()
 root.title("Feet to Meters")
 
@@ -43,3 +71,8 @@ feet_entry.focus()
 root.bind("<Return>", main)
 
 root.mainloop()
+
+"""
+
+if __name__ == "__main__":
+    main()
