@@ -134,7 +134,7 @@ class Maze:
       num_cols: int,
       cell_size_x: float,
       cell_size_y: float,
-      win: Window,
+      win: Window | None,
    ) -> None:
         self.x1 = x1
         self.y1 = y1
@@ -144,28 +144,33 @@ class Maze:
         self.cell_size_y = cell_size_y
         self.win = win
         self.num_cells = self.num_rows * self.num_cols
-        self.__cells: list[list[Cell]] = []
+        self.__cells: list[list[Cell | str]] = []
         self.__create_cells()
 
     def __create_cells(self):
         colm = []
         rolm = []
         celList = []
-        for i in range(self.num_cells):
-            celList.append(Cell(self.win.Canv))
+        #for i in range(self.num_cells):
+        #    celList.append(Cell(self.win.Canv))
         #print(len(celList))
-        celListi = 0
+        #celListi = 0
         for col in range(self.num_cols):
             for row in range(self.num_rows):
-                rolm.append(celList[celListi])
+                if not self.win:
+                    rolm.append("Cell")
+                else:
+                    rolm.append(Cell(self.win.Canv))
                 #print(f"{celListi}", end="\r")
-                celListi += 1
+                #celListi += 1
             colm.append(rolm)
         self.__cells = colm
-        for col in range(0, self.num_cols):
-            for row in range(0, self.num_rows):
-                #print(col, row)
-                self.__draw_cell(col, row)
+        print(len(self.__cells[0]))
+        if self.win:
+            for col in range(0, self.num_cols):
+                for row in range(0, self.num_rows):
+                    #print(col, row)
+                    self.__draw_cell(col, row)
 
     def __draw_cell(self, col: int, row: int):
         #ctrCell: tuple[float, float] = (self.cell_size_x / 2, self.cell_size_y / 2)
