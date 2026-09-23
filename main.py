@@ -1,15 +1,23 @@
 from tkinter import * # type: ignore
 from tkinter import ttk
 
+import time
 import random
+
+random.seed(time.time())
 
 TITLE: str = "aMazeBalls"
 BG_COL: str = "gray11"
+LN_WID: int = 5
 LN_COL: str = "cornflower blue"
 CEL_COL: str = "orange"
 UNDO_COL: str = "gray"
 DO_COL: str = "lime green"
-
+WIN_WID: int = 800
+WIN_HI: int = 600
+MAZ_WID: int = 10
+MAZ_HEIGHT: int = 10
+MAZ_DRW_TIM: float = 1.0
 
 class Window:
 
@@ -49,7 +57,7 @@ class Line:
         self.end = too
 
     def draw(self, canvas: Canvas, col: str):
-        canvas.create_line(self.start.x, self.start.y, self.end.x, self.end.y, fill=col, width=5)
+        canvas.create_line(self.start.x, self.start.y, self.end.x, self.end.y, fill=col, width=LN_WID)
 
 class Cell:
 
@@ -63,15 +71,18 @@ class Cell:
         self.__y1 = -1.0
         self.__y2 = -1.0
         self.__win = screen
+        #self.rand_walls()
 
     def rand_walls(self):
-        choice = [True, False]
-        self.has_left_wall = random.choice(choice)
-        self.has_right_wall = random.choice(choice)
-        self.has_top_wall = random.choice(choice)
-        self.has_bottom_wall = random.choice(choice)
+        #print("Randomising walls...")
+        bro = [True, False]
+        self.has_left_wall = random.choice(bro)
+        self.has_right_wall = random.choice(bro)
+        self.has_top_wall = random.choice(bro)
+        self.has_bottom_wall = random.choice(bro)
         
     def draw(self, frm: Point, too: Point):
+        #print("Drawing cell...")
         if frm.x < too.x:
             self.__x1 = frm.x
             self.__x2 = too.x
@@ -113,13 +124,71 @@ class Cell:
         else:
             move.draw(self.__win, DO_COL)
         
-            
+class Maze:
+
+    def __init__(
+      self,
+      x1: int,
+      y1: int,
+      num_rows: int,
+      num_cols: int,
+      cell_size_x: float,
+      cell_size_y: float,
+      win: Window,
+   ) -> None:
+        self.x1 = x1
+        self.y1 = y1
+        self.num_rows = num_rows
+        self.num_cols = num_cols
+        self.cell_size_x = cell_size_x
+        self.cell_size_y = cell_size_y
+        self.win = win
+        self.num_cells = self.num_rows * self.num_cols
+        self.__cells: list[list[Cell]] = []
+        self.__create_cells()
+
+    def __create_cells(self):
+        colm = []
+        rolm = []
+        celList = []
+        for i in range(self.num_cells):
+            celList.append(Cell(self.win.Canv))
+        #print(len(celList))
+        celListi = 0
+        for col in range(self.num_cols):
+            for row in range(self.num_rows):
+                rolm.append(celList[celListi])
+                #print(f"{celListi}", end="\r")
+                celListi += 1
+            colm.append(rolm)
+        self.__cells = colm
+        for col in range(0, self.num_cols):
+            for row in range(0, self.num_rows):
+                #print(col, row)
+                self.__draw_cell(col, row)
+
+    def __draw_cell(self, col: int, row: int):
+        #ctrCell: tuple[float, float] = (self.cell_size_x / 2, self.cell_size_y / 2)
+        frm = Point(int(col * self.cell_size_x + 2), int(row * self.cell_size_y + 2))
+        too = Point(int((col + 1) * self.cell_size_x - 2), int((row + 1) * self.cell_size_y - 2))
+        self.__cells[col][row].rand_walls()
+        self.__cells[col][row].draw(frm, too)
+        self.__animate()
+
+    def __animate(self):
+        self.win.redraw()
+        time.sleep(MAZ_DRW_TIM / self.num_cells)    
+
 def main(*args):
-    win = Window(800, 600)
+    win = Window(WIN_WID, WIN_HI)
+    mazone = Maze(1, 2, MAZ_HEIGHT, MAZ_WID, WIN_WID / MAZ_WID, WIN_HI / MAZ_HEIGHT, win)
+    win.wait_for_close()
+"""
     pntList: list[Point] = []
     celList: list[Cell] = []
 
     for i in range(0, 23):
+        pntList.append(Point(1,1))
         pntList.append(Point(random.randint(1, 800), random.randint(1, 600)))
         #print(f"{poi.x} {poi.y}")
     
@@ -135,7 +204,7 @@ def main(*args):
         celList[k].draw_move(celList[k + 1], random.choice([True, False]))
         #line  = Line(pntList[j], pntList[j + 1])
         #line.draw(win.Canv, LN_COL)
-    win.wait_for_close()
+"""
 
 """
     try:
