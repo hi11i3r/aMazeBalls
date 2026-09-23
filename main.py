@@ -15,8 +15,8 @@ UNDO_COL: str = "gray"
 DO_COL: str = "lime green"
 WIN_WID: int = 800
 WIN_HI: int = 600
-MAZ_WID: int = 10
-MAZ_HEIGHT: int = 10
+MAZ_WID: int = 5
+MAZ_HEIGHT: int = 5
 MAZ_DRW_TIM: float = 1.0
 
 class Window:
@@ -62,10 +62,10 @@ class Line:
 class Cell:
 
     def __init__(self, screen: Canvas):
-        self.has_left_wall = True
-        self.has_right_wall = True
-        self.has_top_wall = True
-        self.has_bottom_wall = True
+        self.has_left_wall:bool = True
+        self.has_right_wall:bool = True
+        self.has_top_wall:bool = True
+        self.has_bottom_wall:bool = True
         self.__x1 = -1.0       
         self.__x2 = -1.0 
         self.__y1 = -1.0
@@ -97,10 +97,10 @@ class Cell:
             self.__y1 = too.y
             self.__y2 = frm.y
 
-        TOP_LEFT = Point(self.__x1, self.__y2)
-        BOT_LEFT = Point(self.__x1, self.__y1)
-        TOP_RIGHT = Point(self.__x2, self.__y2)
-        BOT_RIGHT = Point(self.__x2, self.__y1)
+        TOP_LEFT = Point(self.__x1, self.__y1)
+        BOT_LEFT = Point(self.__x1, self.__y2)
+        TOP_RIGHT = Point(self.__x2, self.__y1)
+        BOT_RIGHT = Point(self.__x2, self.__y2)
         LEFT_WALL = Line(TOP_LEFT, BOT_LEFT)
         RIGHT_WALL = Line(TOP_RIGHT, BOT_RIGHT)
         TOP_WALL = Line(TOP_LEFT, TOP_RIGHT)
@@ -108,12 +108,20 @@ class Cell:
         
         if self.has_left_wall:
             LEFT_WALL.draw(self.__win, CEL_COL)
+        else:
+            LEFT_WALL.draw(self.__win, BG_COL) 
         if self.has_right_wall:
             RIGHT_WALL.draw(self.__win, CEL_COL)
+        else:
+            RIGHT_WALL.draw(self.__win, BG_COL) 
         if self.has_top_wall:
             TOP_WALL.draw(self.__win, CEL_COL)
+        else:
+            TOP_WALL.draw(self.__win, BG_COL) 
         if self.has_bottom_wall:
             BOT_WALL.draw(self.__win, CEL_COL)
+        else:
+            BOT_WALL.draw(self.__win, BG_COL) 
 
     def draw_move(self, to_cell, undo: bool): # type: ignore
         frm = Point(int((self.__x2 + self.__x1) / 2), int((self.__y2 + self.__y1) / 2))
@@ -146,6 +154,7 @@ class Maze:
         self.num_cells = self.num_rows * self.num_cols
         self.__cells: list[list[Cell | str]] = []
         self.__create_cells()
+        self.__break_entrance_and_exit()
 
     def __create_cells(self):
         colm = []
@@ -172,16 +181,26 @@ class Maze:
                     #print(col, row)
                     self.__draw_cell(col, row)
 
+    def __break_entrance_and_exit(self):
+        if self.win:
+            self.__cells[0][0].has_top_wall = False  # pyright: ignore[reportAttributeAccessIssue]
+            self.__cells[self.num_cols - 1][self.num_rows - 1].has_bottom_wall = False # pyright: ignore[reportAttributeAccessIssue]
+            self.__draw_cell(0, 0)
+            self.__draw_cell(self.num_cols - 1, self.num_rows - 1)
+        else:
+            self.__cells[0][0] = "no_top"
+            self.__cells[self.num_cols - 1][self.num_rows - 1] = "no_top"
+
     def __draw_cell(self, col: int, row: int):
         #ctrCell: tuple[float, float] = (self.cell_size_x / 2, self.cell_size_y / 2)
         frm = Point(int(col * self.cell_size_x + 2), int(row * self.cell_size_y + 2))
         too = Point(int((col + 1) * self.cell_size_x - 2), int((row + 1) * self.cell_size_y - 2))
-        self.__cells[col][row].rand_walls()
-        self.__cells[col][row].draw(frm, too)
+        #self.__cells[col][row].rand_walls() # pyright: ignore[reportAttributeAccessIssue]
+        self.__cells[col][row].draw(frm, too) # pyright: ignore[reportAttributeAccessIssue]
         self.__animate()
 
     def __animate(self):
-        self.win.redraw()
+        self.win.redraw() # pyright: ignore[reportOptionalMemberAccess]
         time.sleep(MAZ_DRW_TIM / self.num_cells)    
 
 def main(*args):
@@ -210,44 +229,5 @@ def main(*args):
         #line  = Line(pntList[j], pntList[j + 1])
         #line.draw(win.Canv, LN_COL)
 """
-
-"""
-    try:
-        value = float(feet.get())
-        meters.set(round(0.3048 * value, 4))
-    except ValueError:
-        pass
-root = Tk()
-root.title("Feet to Meters")
-
-mainframe = ttk.Frame(root, padding=(3, 3, 12, 12))
-mainframe.grid(column=0, row=0, sticky=(N, W, E, S))
-
-feet = StringVar()
-feet_entry = ttk.Entry(mainframe, width=7, textvariable=feet)
-feet_entry.grid(column=2, row=1, sticky=(W, E))
-
-meters = StringVar()
-ttk.Label(mainframe, textvariable=meters).grid(column=2, row=2, sticky=(W, E))
-
-ttk.Button(mainframe, text="Calculate", command=main).grid(column=3, row=3, sticky=W)
-
-ttk.Label(mainframe, text="feet").grid(column=3, row=1, sticky=W)
-ttk.Label(mainframe, text="is equivalent to").grid(column=1, row=2, sticky=E)
-ttk.Label(mainframe, text="meters").grid(column=3, row=2, sticky=W)
-
-root.columnconfigure(0, weight=1)
-root.rowconfigure(0, weight=1)
-mainframe.columnconfigure(2, weight=1)
-for child in mainframe.winfo_children(): 
-    child.grid_configure(padx=5, pady=5)
-
-feet_entry.focus()
-root.bind("<Return>", main)
-
-root.mainloop()
-
-"""
-
 if __name__ == "__main__":
     main()
