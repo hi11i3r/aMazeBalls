@@ -1,5 +1,6 @@
 from tkinter import * # type: ignore
 from tkinter import ttk
+from typing import Self
 
 import time
 import random
@@ -17,7 +18,7 @@ WIN_WID: int = 800
 WIN_HI: int = 600
 MAZ_WID: int = 5
 MAZ_HEIGHT: int = 5
-MAZ_DRW_TIM: float = 1.0
+MAZ_DRW_TIM: float = 4.0
 
 class Window:
 
@@ -62,15 +63,16 @@ class Line:
 class Cell:
 
     def __init__(self, screen: Canvas):
-        self.has_left_wall:bool = True
-        self.has_right_wall:bool = True
-        self.has_top_wall:bool = True
-        self.has_bottom_wall:bool = True
+        self.has_left_wall: bool = True
+        self.has_right_wall: bool = True
+        self.has_top_wall: bool = True
+        self.has_bottom_wall: bool = True
         self.__x1 = -1.0       
         self.__x2 = -1.0 
         self.__y1 = -1.0
         self.__y2 = -1.0
         self.__win = screen
+        self.visited = False
         #self.rand_walls()
 
     def rand_walls(self):
@@ -106,25 +108,26 @@ class Cell:
         TOP_WALL = Line(TOP_LEFT, TOP_RIGHT)
         BOT_WALL = Line(BOT_LEFT, BOT_RIGHT)
         
-        if self.has_left_wall:
+        if self.has_left_wall == True:
             LEFT_WALL.draw(self.__win, CEL_COL)
         else:
             LEFT_WALL.draw(self.__win, BG_COL) 
-        if self.has_right_wall:
+        if self.has_right_wall == True:
             RIGHT_WALL.draw(self.__win, CEL_COL)
         else:
             RIGHT_WALL.draw(self.__win, BG_COL) 
-        if self.has_top_wall:
+        if self.has_top_wall == True:
             TOP_WALL.draw(self.__win, CEL_COL)
         else:
             TOP_WALL.draw(self.__win, BG_COL) 
-        if self.has_bottom_wall:
+        if self.has_bottom_wall == True:
             BOT_WALL.draw(self.__win, CEL_COL)
         else:
             BOT_WALL.draw(self.__win, BG_COL) 
 
-    def draw_move(self, to_cell, undo: bool): # type: ignore
+    def draw_move(self, to_cell: Self, undo: bool): 
         frm = Point(int((self.__x2 + self.__x1) / 2), int((self.__y2 + self.__y1) / 2))
+        print(int((self.__x2 + self.__x1) / 2), int((self.__y2 + self.__y1) / 2))
         too = Point(int((to_cell.__x2 + to_cell.__x1) / 2), int((to_cell.__y2 + to_cell.__y1) / 2))
         move = Line(frm, too)
         if undo == True:
@@ -174,7 +177,7 @@ class Maze:
                 #celListi += 1
             colm.append(rolm)
         self.__cells = colm
-        print(len(self.__cells[0]))
+        #print(len(self.__cells[0]))
         if self.win:
             for col in range(0, self.num_cols):
                 for row in range(0, self.num_rows):
@@ -187,16 +190,104 @@ class Maze:
             self.__cells[self.num_cols - 1][self.num_rows - 1].has_bottom_wall = False # pyright: ignore[reportAttributeAccessIssue]
             self.__draw_cell(0, 0)
             self.__draw_cell(self.num_cols - 1, self.num_rows - 1)
+            #print(self.__cells[0][0].has_top_wall, self.__cells[self.num_cols - 1][self.num_rows - 1].has_bottom_wall)
+            self.__draw_maze_r(0, 0, "Down", [])
         else:
             self.__cells[0][0] = "no_top"
             self.__cells[self.num_cols - 1][self.num_rows - 1] = "no_top"
 
+    def __draw_maze_r(self, col: int, row: int, dir: str, visited: list):
+        if col < 0 or row < 0 or col >= self.num_cols or row >= self.num_rows:
+            raise Exception("index out of range") 
+        if (col, row) not in visited:
+            visited.append((col, row))
+        if col == self.num_cols - 1 and row == self.num_rows - 1:
+            print("Found the exit!")
+            return
+        elDirs = []
+        if col != 0:
+            if (col - 1, row) not in visited:
+                elDirs.append("left")
+        if col != self.num_cols - 1:
+            if (col + 1, row) not in visited:
+                elDirs.append("right")
+        if row != 0:
+            if (col, row - 1) not in visited:    
+                elDirs.append("up")
+        if row != self.num_rows - 1:
+            if (col, row + 1) not in visited:
+                elDirs.append("down")
+        #if len(elDirs) != 0:
+           # print(elDirs)
+        if elDirs == []:
+            print("No options, going back ", dir)
+            match dir:
+                case "down":
+                    self.__cells[col][row].draw_move(self.__cells[col][row - 1], True)
+                    self.__draw_maze_r(col, row - 1, "down", visited)
+                    return
+                case "up":
+                    self.__cells[col][row].draw_move(self.__cells[col][row + 1], True)
+                    self.__draw_maze_r(col, row + 1, "up", visited)
+                    return
+                case "left":
+                    self.__cells[col][row].draw_move(self.__cells[col + 1][row], True)
+                    self.__draw_maze_r(col + 1, row, "left", visited)
+                    return
+                case "right":
+                    self.__cells[col][row].draw_move(self.__cells[col - 1][row], True)
+                    self.__draw_maze_r(col - 1, row, "right", visited)
+                    return
+            return
+        newDir = random.choice(elDirs)  
+        print(f"Heading: {newDir}")
+        match newDir:
+            case "down":
+                self.__cells[col][row].has_bottom_wall = False
+                self.__draw_cell(col, row)
+                self.__cells[col][row + 1].has_top_wall = False
+                self.__draw_cell(col, row + 1)
+                self.__cells[col][row].draw_move(self.__cells[col][row + 1], False)
+                self.__draw_maze_r(col, row + 1, newDir, visited)
+                return
+                
+                
+            case "up":
+                self.__cells[col][row].has_top_wall = False
+                self.__draw_cell(col, row)
+                self.__cells[col][row - 1].has_bottom_wall = False
+                self.__draw_cell(col, row - 1)
+                self.__cells[col][row - 1].draw_move(self.__cells[col][row], False)
+                self.__draw_maze_r(col, row - 1, newDir, visited)
+                return
+                
+                
+            case "left":
+                self.__cells[col][row].has_left_wall = False
+                self.__draw_cell(col, row)
+                self.__cells[col - 1][row].has_right_wall = False
+                self.__draw_cell(col - 1, row)
+                self.__cells[col][row].draw_move(self.__cells[col - 1][row], False)
+                self.__draw_maze_r(col - 1, row, newDir, visited)
+                return
+                
+            case "right":
+                self.__cells[col][row].has_right_wall = False
+                self.__draw_cell(col, row)
+                self.__cells[col + 1][row].has_left_wall = False
+                self.__draw_cell(col + 1, row)
+                self.__cells[col][row].draw_move(self.__cells[col + 1][row], False)
+                self.__draw_maze_r(col + 1, row, newDir, visited)                          
+                return                     
+
+    
     def __draw_cell(self, col: int, row: int):
         #ctrCell: tuple[float, float] = (self.cell_size_x / 2, self.cell_size_y / 2)
         frm = Point(int(col * self.cell_size_x + 2), int(row * self.cell_size_y + 2))
         too = Point(int((col + 1) * self.cell_size_x - 2), int((row + 1) * self.cell_size_y - 2))
         #self.__cells[col][row].rand_walls() # pyright: ignore[reportAttributeAccessIssue]
         self.__cells[col][row].draw(frm, too) # pyright: ignore[reportAttributeAccessIssue]
+        
         self.__animate()
 
     def __animate(self):
