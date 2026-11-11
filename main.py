@@ -20,6 +20,22 @@ MAZ_WID: int = 5
 MAZ_HEIGHT: int = 5
 MAZ_DRW_TIM: float = 4.0
 
+def calc_move_dir(frm: tuple[int, int], too: tuple[int, int], opo: bool=False) -> str:
+    vert = frm[1] - too[1]
+    horz = frm[0] - too[0]
+    if opo == True:
+        vert *= -1
+        horz *= -1
+    if vert > 0 :
+        return "up"
+    if vert < 0 :
+        return "down"
+    if horz < 0 :
+        return "right"
+    if horz > 0 :
+        return "left"
+    return ""
+
 class Window:
 
     def __init__(self, width: int, height: int):
@@ -162,7 +178,7 @@ class Maze:
     def __create_cells(self):
         colm = []
         rolm = []
-        celList = []
+        #celList = []
         #for i in range(self.num_cells):
         #    celList.append(Cell(self.win.Canv))
         #print(len(celList))
@@ -196,7 +212,7 @@ class Maze:
             self.__cells[0][0] = "no_top"
             self.__cells[self.num_cols - 1][self.num_rows - 1] = "no_top"
 
-    def __draw_maze_r(self, col: int, row: int, dir: str, visited: list):
+    def __draw_maze_r(self, col: int, row: int, dir: str, visited: list[tuple[int,int]]):
         if col < 0 or row < 0 or col >= self.num_cols or row >= self.num_rows:
             raise Exception("index out of range") 
         if (col, row) not in visited:
@@ -217,66 +233,57 @@ class Maze:
         if row != self.num_rows - 1:
             if (col, row + 1) not in visited:
                 elDirs.append("down")
-        #if len(elDirs) != 0:
-           # print(elDirs)
+        if len(elDirs) != 0:
+            print(f"Visited cells: {len(visited)}\nEligible Directions: {elDirs}")
         if elDirs == []:
-            print("No options, going back ", dir)
-            match dir:
-                case "down":
-                    self.__cells[col][row].draw_move(self.__cells[col][row - 1], True)
-                    self.__draw_maze_r(col, row - 1, "down", visited)
-                    return
-                case "up":
-                    self.__cells[col][row].draw_move(self.__cells[col][row + 1], True)
-                    self.__draw_maze_r(col, row + 1, "up", visited)
-                    return
-                case "left":
-                    self.__cells[col][row].draw_move(self.__cells[col + 1][row], True)
-                    self.__draw_maze_r(col + 1, row, "left", visited)
-                    return
-                case "right":
-                    self.__cells[col][row].draw_move(self.__cells[col - 1][row], True)
-                    self.__draw_maze_r(col - 1, row, "right", visited)
-                    return
+            print("No options")
+            currIdx = visited.index((col, row))
+            if currIdx == 0:
+                print("Back out the entrance!")
+                return
+            revCol, revRow = visited[currIdx - 1][0], visited[currIdx - 1][1]
+            revDir = calc_move_dir(visited[currIdx], visited[currIdx - 1])
+            print(f"Going back {revDir} to {revCol},{revRow}")
+            self.__draw_maze_r(revCol, revRow, revDir, visited)
             return
         newDir = random.choice(elDirs)  
         print(f"Heading: {newDir}")
         match newDir:
             case "down":
-                self.__cells[col][row].has_bottom_wall = False
+                self.__cells[col][row].has_bottom_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_cell(col, row)
-                self.__cells[col][row + 1].has_top_wall = False
+                self.__cells[col][row + 1].has_top_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_cell(col, row + 1)
-                self.__cells[col][row].draw_move(self.__cells[col][row + 1], False)
+                self.__cells[col][row].draw_move(self.__cells[col][row + 1], False) # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_maze_r(col, row + 1, newDir, visited)
                 return
                 
                 
             case "up":
-                self.__cells[col][row].has_top_wall = False
+                self.__cells[col][row].has_top_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_cell(col, row)
-                self.__cells[col][row - 1].has_bottom_wall = False
+                self.__cells[col][row - 1].has_bottom_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_cell(col, row - 1)
-                self.__cells[col][row - 1].draw_move(self.__cells[col][row], False)
+                self.__cells[col][row - 1].draw_move(self.__cells[col][row], False) # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_maze_r(col, row - 1, newDir, visited)
                 return
                 
                 
             case "left":
-                self.__cells[col][row].has_left_wall = False
+                self.__cells[col][row].has_left_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_cell(col, row)
-                self.__cells[col - 1][row].has_right_wall = False
+                self.__cells[col - 1][row].has_right_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_cell(col - 1, row)
-                self.__cells[col][row].draw_move(self.__cells[col - 1][row], False)
+                self.__cells[col][row].draw_move(self.__cells[col - 1][row], False) # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_maze_r(col - 1, row, newDir, visited)
                 return
                 
             case "right":
-                self.__cells[col][row].has_right_wall = False
+                self.__cells[col][row].has_right_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_cell(col, row)
-                self.__cells[col + 1][row].has_left_wall = False
+                self.__cells[col + 1][row].has_left_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_cell(col + 1, row)
-                self.__cells[col][row].draw_move(self.__cells[col + 1][row], False)
+                self.__cells[col][row].draw_move(self.__cells[col + 1][row], False) # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
                 self.__draw_maze_r(col + 1, row, newDir, visited)                          
                 return                     
 
