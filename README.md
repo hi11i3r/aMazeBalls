@@ -1,2 +1,2 @@
 aMazeBalls!
-Makes mazes and soolves them in python with tkinter
+Makes mazes and solves them in python with tkinter
