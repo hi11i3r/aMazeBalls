@@ -43,8 +43,8 @@ class Maze:
                 self.__draw_cell(col, row)
 
     def __break_entrance_and_exit(self):
-        self.__cells[0][0].has_top_wall = False  # pyright: ignore[reportAttributeAccessIssue]
-        self.__cells[self.num_cols - 1][self.num_rows - 1].has_bottom_wall = False # pyright: ignore[reportAttributeAccessIssue]
+        self.__cells[0][0].has_top_wall = False  
+        self.__cells[self.num_cols - 1][self.num_rows - 1].has_bottom_wall = False 
         self.__draw_cell(0, 0)
         self.__draw_cell(self.num_cols - 1, self.num_rows - 1)
         self.say_walls()
@@ -117,40 +117,40 @@ class Maze:
         print(f"Heading: {newDir}")
         match newDir:
             case "down":
-                self.__cells[col][row].has_bottom_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col][row].has_bottom_wall = False 
                 self.__draw_cell(col, row)
-                self.__cells[col][row + 1].has_top_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col][row + 1].has_top_wall = False 
                 self.__draw_cell(col, row + 1)
-                self.__cells[col][row].draw_move(self.__cells[col][row + 1], False) # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col][row].draw_move(self.__cells[col][row + 1], False) 
                 self.__draw_maze_r(col, row + 1)
                 return
                 
                 
             case "up":
-                self.__cells[col][row].has_top_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col][row].has_top_wall = False 
                 self.__draw_cell(col, row)
-                self.__cells[col][row - 1].has_bottom_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col][row - 1].has_bottom_wall = False 
                 self.__draw_cell(col, row - 1)
-                self.__cells[col][row - 1].draw_move(self.__cells[col][row], False) # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col][row - 1].draw_move(self.__cells[col][row], False) 
                 self.__draw_maze_r(col, row - 1)
                 return
                 
                 
             case "left":
-                self.__cells[col][row].has_left_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col][row].has_left_wall = False 
                 self.__draw_cell(col, row)
-                self.__cells[col - 1][row].has_right_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col - 1][row].has_right_wall = False 
                 self.__draw_cell(col - 1, row)
-                self.__cells[col][row].draw_move(self.__cells[col - 1][row], False) # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col][row].draw_move(self.__cells[col - 1][row], False) 
                 self.__draw_maze_r(col - 1, row)
                 return
                 
             case "right":
-                self.__cells[col][row].has_right_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col][row].has_right_wall = False 
                 self.__draw_cell(col, row)
-                self.__cells[col + 1][row].has_left_wall = False # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col + 1][row].has_left_wall = False 
                 self.__draw_cell(col + 1, row)
-                self.__cells[col][row].draw_move(self.__cells[col + 1][row], False) # pyright: ignore[reportArgumentType, reportAttributeAccessIssue]
+                self.__cells[col][row].draw_move(self.__cells[col + 1][row], False) 
                 self.__draw_maze_r(col + 1, row)                          
                 return                     
 
@@ -159,10 +159,10 @@ class Maze:
         #ctrCell: tuple[float, float] = (self.cell_size_x / 2, self.cell_size_y / 2)
         frm = Point(int(col * self.cell_size_x + 2), int(row * self.cell_size_y + 2))
         too = Point(int((col + 1) * self.cell_size_x - 2), int((row + 1) * self.cell_size_y - 2))
-        self.__cells[col][row].draw(frm, too) # pyright: ignore[reportAttributeAccessIssue]
+        self.__cells[col][row].draw(frm, too) 
         
         self.__animate()
 
     def __animate(self):
-        self.win.redraw() # pyright: ignore[reportOptionalMemberAccess]
+        self.win.redraw() 
         time.sleep(MAZ_DRW_TIM / self.num_cells)    

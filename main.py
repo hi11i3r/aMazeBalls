@@ -1,15 +1,10 @@
-from settings import *
-
-#from tkinter import * # type: ignore
-#from tkinter import ttk
-#from typing import Self
-
+#main.py
 import time
 import random
 
+from settings import *
 from classes import Window
 from maze import Maze
-
 
 def main(*args):
     random.seed(time.time())
