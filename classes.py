@@ -131,7 +131,7 @@ class Cell:
 
     def draw_move(self, to_cell: Self, undo: bool): 
         frm = Point(int((self.__x2 + self.__x1) / 2), int((self.__y2 + self.__y1) / 2))
-        print(int((self.__x2 + self.__x1) / 2), int((self.__y2 + self.__y1) / 2))
+        #print(int((self.__x2 + self.__x1) / 2), int((self.__y2 + self.__y1) / 2))
         too = Point(int((to_cell.__x2 + to_cell.__x1) / 2), int((to_cell.__y2 + to_cell.__y1) / 2))
         move = Line(frm, too)
         if undo == True:

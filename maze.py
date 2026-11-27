@@ -10,16 +10,12 @@ class Maze:
 
     def __init__(
       self,
-      x1: int,
-      y1: int,
       num_rows: int,
       num_cols: int,
       cell_size_x: float,
       cell_size_y: float,
       win: Window,
     ) -> None:
-        self.x1 = x1
-        self.y1 = y1
         self.num_rows = num_rows
         self.num_cols = num_cols
         self.cell_size_x = cell_size_x
@@ -28,8 +24,11 @@ class Maze:
         self.num_cells = self.num_rows * self.num_cols
         self.__cells: list[list[Cell]] = []
         self.visited: list[tuple[int,int]] = []
+        self.solvable: bool = False
+        self.drawn: bool = False
         self.__create_cells()
         self.__break_entrance_and_exit()
+
 
     def __create_cells(self):
         #colm = []
@@ -47,7 +46,7 @@ class Maze:
         self.__cells[self.num_cols - 1][self.num_rows - 1].has_bottom_wall = False 
         self.__draw_cell(0, 0)
         self.__draw_cell(self.num_cols - 1, self.num_rows - 1)
-        self.say_walls()
+        #self.say_walls()
         self.__draw_maze_r(0, 0)
 
     def __get_walls(self, visited: list[tuple[int,int]]) -> list[tuple[bool,bool,bool,bool]]:
@@ -83,10 +82,10 @@ class Maze:
         if (col, row) not in self.visited:
             self.visited.append((col, row))
         if col == self.num_cols - 1 and row == self.num_rows - 1:
-            print("Found the exit!")
-            print(f"Visited {len(self.visited)} cells.")
-            self.say_walls()
-            return
+            #print(f"Found the exit in {len(self.visited)} moves.")
+            self.solvable = True
+            #self.say_walls()
+            #return
         elDirs = []
         if col != 0:
             if (col - 1, row) not in self.visited:
@@ -100,28 +99,28 @@ class Maze:
         if row != self.num_rows - 1:
             if (col, row + 1) not in self.visited:
                 elDirs.append("down")
-        if len(elDirs) != 0:
-            print(f"Visited cells: {len(self.visited)}\nEligible Directions: {elDirs}")
+        #if len(elDirs) != 0:
+            #print(f"Visited cells: {len(self.visited)}\nEligible Directions: {elDirs}")
         if elDirs == []:
-            print("No options")
+            #print("No options")
             currIdx = self.visited.index((col, row))
             if currIdx == 0:
-                print("Back out the entrance!")
+                print(f"Successful draw, solvable: {self.solvable}")
                 return
             revCol, revRow = self.visited[currIdx - 1][0], self.visited[currIdx - 1][1]
-            revDir = calc_move_dir(self.visited[currIdx], self.visited[currIdx - 1])
-            print(f"Going back {revDir} to {revCol},{revRow}")
+            #revDir = calc_move_dir(self.visited[currIdx], self.visited[currIdx - 1])
+            #print(f"Going back {revDir} to {revCol},{revRow}")
             self.__draw_maze_r(revCol, revRow)
             return
         newDir = random.choice(elDirs)  
-        print(f"Heading: {newDir}")
+        #print(f"Heading: {newDir}")
         match newDir:
             case "down":
                 self.__cells[col][row].has_bottom_wall = False 
                 self.__draw_cell(col, row)
                 self.__cells[col][row + 1].has_top_wall = False 
                 self.__draw_cell(col, row + 1)
-                self.__cells[col][row].draw_move(self.__cells[col][row + 1], False) 
+                #self.__cells[col][row].draw_move(self.__cells[col][row + 1], False) 
                 self.__draw_maze_r(col, row + 1)
                 return
                 
@@ -131,7 +130,7 @@ class Maze:
                 self.__draw_cell(col, row)
                 self.__cells[col][row - 1].has_bottom_wall = False 
                 self.__draw_cell(col, row - 1)
-                self.__cells[col][row - 1].draw_move(self.__cells[col][row], False) 
+                #self.__cells[col][row - 1].draw_move(self.__cells[col][row], False) 
                 self.__draw_maze_r(col, row - 1)
                 return
                 
@@ -141,7 +140,7 @@ class Maze:
                 self.__draw_cell(col, row)
                 self.__cells[col - 1][row].has_right_wall = False 
                 self.__draw_cell(col - 1, row)
-                self.__cells[col][row].draw_move(self.__cells[col - 1][row], False) 
+                #self.__cells[col][row].draw_move(self.__cells[col - 1][row], False) 
                 self.__draw_maze_r(col - 1, row)
                 return
                 
@@ -150,7 +149,7 @@ class Maze:
                 self.__draw_cell(col, row)
                 self.__cells[col + 1][row].has_left_wall = False 
                 self.__draw_cell(col + 1, row)
-                self.__cells[col][row].draw_move(self.__cells[col + 1][row], False) 
+                #self.__cells[col][row].draw_move(self.__cells[col + 1][row], False) 
                 self.__draw_maze_r(col + 1, row)                          
                 return                     
 
