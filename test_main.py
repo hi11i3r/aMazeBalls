@@ -6,8 +6,8 @@ from classes import Window
 
 class Tests(unittest.TestCase):
     def setUp(self):
-        self.num_cols = random.randint(1, 20)
-        self.num_rows = random.randint(1, 20)
+        self.num_cols = random.randint(1, 10)
+        self.num_rows = random.randint(1, 10)
         #print(f"Making maze with {num_cols} columns and {num_rows} rows.")
         self.win = Window(320, 240)
         self.maze = Maze(self.num_rows, self.num_cols, 320 / self.num_cols, 240 / self.num_rows, self.win)

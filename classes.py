@@ -1,6 +1,7 @@
 #classes.py
 
 import random
+import time
 
 from settings import *
 from tkinter import Canvas, Tk
@@ -22,13 +23,25 @@ def calc_move_dir(frm: tuple[int, int], too: tuple[int, int], opo: bool=False) -
         return "left"
     return ""
 
+def calc_dir_move(frm: tuple[int, int], dir: str) -> tuple[int, int] | None:
+    match dir:
+        case "up":
+            return (frm[0], frm[1] - 1)
+        case "down":
+            return (frm[0], frm[1] + 1)
+        case "left":
+            return (frm[0] - 1, frm[1])
+        case "right":
+            return (frm[0] + 1, frm[1])
+    return None
+
 class Window:
 
-    def __init__(self, width: int, height: int):
+    def __init__(self, width: int, height: int, seed: str="aMazeBalls"):
         self.width = width
         self.height = height
         self.root = Tk()
-        self.root.wm_title(TITLE)
+        self.root.wm_title(seed)
         self.Canv = Canvas(self.root, width = self.width, height = self.height, bg=BG_COL)
         self.Canv.pack()
         self.isRunning: bool = False 
