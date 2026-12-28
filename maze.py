@@ -24,6 +24,7 @@ class Maze:
         self.num_cells = self.num_rows * self.num_cols
         self.__cells: list[list[Cell]] = []
         self.visited: list[tuple[int,int]] = []
+        self.path: list[tuple[int,int]] = []
         self.solvable: bool = False
         self.drawn: bool = False
         self.__create_cells()
@@ -120,14 +121,17 @@ class Maze:
             raise Exception("index out of range") 
         if (col, row) not in self.visited:
             self.visited.append((col, row))
+        if not self.path or self.path[-1] != (col, row):
+            self.path.append((col, row))
         if col == self.num_cols - 1 and row == self.num_rows - 1:
             print("Found exit!")
-            print(f"Path: {self.visited}")
+            print(f"Path: {self.path}")
             return True
         elDirs = self.get_eldirs(col, row)
         print(elDirs, (col, row))
         if col == 0 and row == 0:
             elDirs.remove("up")
+        """
         if not elDirs:
             print("No options")
             revVis: list[tuple[int, int]] | None = self.visited.copy()
@@ -135,14 +139,32 @@ class Maze:
             togoIdx = 0
             if revVis:
                 revIdx = revVis.index((col, row))
-                togoIdx = len(self.visited) - revIdx - 2
+                togoIdx = (len(self.visited) - 1) - revIdx
             print(togoIdx)
             self.__cells[col][row].draw_move(self.__cells[self.visited[togoIdx][0]][self.visited[togoIdx][1]], True)
             self.__animate()
             self.__draw_solve_r(self.visited[togoIdx][0], self.visited[togoIdx][1])
             return False
+        """
             
-            
+        if not elDirs:
+            # Back‑track to the previous cell on the path.
+            # If we are at the start of the maze (no previous cell) just stop.
+            if len(self.visited) > 1:
+                if len(self.path) <= 1:
+                    return False
+                self.path.pop()
+                if not self.path:
+                    return False
+                prev_col, prev_row = self.path[-1]
+                self.__cells[col][row].draw_move(
+                    self.__cells[prev_col][prev_row], True)
+                self.__animate()
+                # Continue the search from the previous cell.
+                return self.__draw_solve_r(prev_col, prev_row)
+            else:
+                # No previous cell – we are stuck at the entrance.
+                return False    
             
             """
             lastUseful = currIdx - 1
@@ -165,10 +187,10 @@ class Maze:
         newDest = calc_dir_move((col, row), newDir)
         if newDest == None:
             raise Exception("Error calculating new direction.")
-        self.__animate()
         self.__cells[col][row].draw_move(self.__cells[newDest[0]][newDest[1]], False)
-        self.__draw_solve_r(newDest[0], newDest[1])    
-        return False    
+        self.__animate()
+        return self.__draw_solve_r(newDest[0], newDest[1])    
+        #return False    
             
             
             
